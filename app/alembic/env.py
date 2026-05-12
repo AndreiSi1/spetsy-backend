@@ -38,7 +38,11 @@ def do_run_migrations(connection):
 async def run_migrations_online():
     connect_args: dict = {}
     if "localhost" not in settings.database_url and "127.0.0.1" not in settings.database_url:
-        connect_args["ssl"] = True
+        import ssl as _ssl
+        _ctx = _ssl.create_default_context()
+        _ctx.check_hostname = False
+        _ctx.verify_mode = _ssl.CERT_NONE
+        connect_args["ssl"] = _ctx
     connectable = async_engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
